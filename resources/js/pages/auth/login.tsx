@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { Form, Head } from '@inertiajs/react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 
 interface LoginProps {
     status?: string;
@@ -27,10 +28,10 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         aria-hidden="true"
                         width={900}
                         height={900}
-                        className="pointer-events-none relative mx-auto -mb-14 block w-48 select-none sm:-mb-16 sm:w-56"
+                        className="pointer-events-none relative mx-auto -mb-14 block w-48 select-none sm:-mb-16 sm:w-56 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-10 motion-safe:duration-700 motion-safe:ease-out"
                     />
 
-                    <section className="relative z-10 rounded-2xl bg-card p-6 text-card-foreground shadow-xl shadow-black/5 sm:p-8 dark:bg-sidebar dark:shadow-black/20">
+                    <section className="relative z-10 rounded-2xl bg-card p-6 text-card-foreground shadow-xl shadow-black/5 sm:p-8 dark:bg-sidebar dark:shadow-black/20 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 motion-safe:ease-out">
                         <h1 className="mb-6 text-center text-xl font-semibold">Log in</h1>
 
                         <Form
@@ -40,7 +41,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         >
                             {({ processing, errors }) => (
                                 <>
-                                    <div className="grid gap-2">
+                                    <div className="grid gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:delay-75 motion-safe:fill-mode-both">
                                         <Label htmlFor="email">Email address</Label>
                                         <Input
                                             id="email"
@@ -49,12 +50,14 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                             required
                                             autoComplete="email"
                                             placeholder="email@example.com"
-                                            className="h-10 rounded-lg border-0 bg-muted shadow-none"
+                                            aria-invalid={Boolean(errors.email)}
+                                            aria-describedby={errors.email ? 'login-email-error' : undefined}
+                                            className="h-10 rounded-lg border-0 bg-muted shadow-none transition-[background-color,box-shadow] duration-200 focus-visible:bg-muted/70 motion-reduce:transition-none"
                                         />
-                                        <InputError message={errors.email} />
+                                        <InputError id="login-email-error" role="alert" message={errors.email} className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-200" />
                                     </div>
 
-                                    <div className="grid gap-2">
+                                    <div className="grid gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:delay-100 motion-safe:fill-mode-both">
                                         <div className="flex flex-wrap items-center justify-between gap-1">
                                             <Label htmlFor="password">Password</Label>
                                             {canResetPassword && (
@@ -70,25 +73,55 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                             required
                                             autoComplete="current-password"
                                             placeholder="Password"
-                                            className="h-10 rounded-lg border-0 bg-muted shadow-none"
+                                            aria-invalid={Boolean(errors.password)}
+                                            aria-describedby={errors.password ? 'login-password-error' : undefined}
+                                            className="h-10 rounded-lg border-0 bg-muted shadow-none transition-[background-color,box-shadow] duration-200 focus-visible:bg-muted/70 motion-reduce:transition-none"
                                         />
-                                        <InputError message={errors.password} />
+                                        <InputError id="login-password-error" role="alert" message={errors.password} className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-200" />
                                     </div>
 
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:delay-150 motion-safe:fill-mode-both">
                                         <Checkbox id="remember" name="remember" />
                                         <Label htmlFor="remember">Remember me</Label>
                                     </div>
 
-                                    <Button
-                                        type="submit"
-                                        className="mt-1 h-10 w-full rounded-lg"
-                                        disabled={processing}
-                                        data-test="login-button"
-                                    >
-                                        {processing && <Spinner />}
-                                        Log in
-                                    </Button>
+                                    <div className="mt-1 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:delay-200 motion-safe:fill-mode-both">
+                                        <Button
+                                            type="submit"
+                                            className="group relative h-10 w-full overflow-hidden rounded-lg transition-[scale,background-color,box-shadow] duration-200 ease-out motion-safe:active:scale-[0.97] disabled:opacity-80 motion-reduce:transition-none"
+                                            disabled={processing}
+                                            aria-busy={processing}
+                                            data-test="login-button"
+                                        >
+                                            <span
+                                                key={processing ? 'loading' : errors.email || errors.password ? 'retry' : 'idle'}
+                                                className="inline-flex items-center gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-200"
+                                            >
+                                                {processing ? (
+                                                    <>
+                                                        <Spinner aria-hidden="true" className="motion-reduce:animate-none" />
+                                                        Signing in…
+                                                    </>
+                                                ) : errors.email || errors.password ? (
+                                                    <>
+                                                        <RotateCcw aria-hidden="true" />
+                                                        Try again
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        Log in
+                                                        <ArrowRight
+                                                            aria-hidden="true"
+                                                            className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-0.5"
+                                                        />
+                                                    </>
+                                                )}
+                                            </span>
+                                        </Button>
+                                        <span role="status" className="sr-only">
+                                            {processing ? 'Signing in…' : ''}
+                                        </span>
+                                    </div>
                                 </>
                             )}
                         </Form>
