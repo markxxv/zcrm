@@ -47,6 +47,7 @@ export function TaskDueDatePicker({ value, onChange, disabled = false }: Props) 
     const calendar = <div className="w-fit max-w-full">
         <DayPicker
             mode="single"
+            animate
             selected={selected}
             month={month}
             onMonthChange={setMonth}
@@ -81,7 +82,7 @@ export function TaskDueDatePicker({ value, onChange, disabled = false }: Props) 
                 {selected ? format(selected, 'EEE, d MMM yyyy') : 'Choose a date'}
             </span>
         </span>
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+        <ChevronDown className={"size-4 shrink-0 text-muted-foreground motion-safe:transition-transform " + (open ? "rotate-180" : "")} />
     </button>;
 
     if (isMobile) {

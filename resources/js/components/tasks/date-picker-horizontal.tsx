@@ -1,5 +1,6 @@
 import { format, addDays, isSameDay, parseISO } from 'date-fns';
 import { useRef, useEffect } from 'react';
+import { crmMotion } from '@/lib/crm-motion';
 
 interface DatePickerHorizontalProps {
   selectedDate: string;
@@ -26,7 +27,7 @@ export function DatePickerHorizontal({
     if (scrollRef.current) {
       const selectedButton = scrollRef.current.querySelector('[data-selected="true"]');
       if (selectedButton) {
-        selectedButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        selectedButton.scrollIntoView({ behavior: crmMotion() ? 'smooth' : 'auto', block: 'nearest', inline: 'center' });
       }
     }
   }, [selectedDate]);
@@ -42,16 +43,19 @@ export function DatePickerHorizontal({
             <button
               key={dateString}
               data-selected={isSelected}
+              aria-pressed={isSelected}
+              type="button"
               onClick={() => onDateSelect(dateString)}
               className={`
                 flex-shrink-0 flex flex-col items-center justify-center 
-                h-14 w-12 rounded-lg transition-all duration-300 sm:h-16 sm:w-14
+                crm-press relative isolate h-14 w-12 rounded-lg transition-colors duration-200 sm:h-16 sm:w-14
                 ${isSelected 
-                  ? 'bg-neutral-900 dark:bg-neutral-100 text-white dark:text-black shadow-sm' 
+                  ? 'text-white dark:text-black shadow-sm' 
                   : 'bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
                 }
               `}
             >
+              {isSelected && <span aria-hidden="true" className="crm-date-indicator pointer-events-none absolute inset-0 -z-10 rounded-lg bg-neutral-900 dark:bg-neutral-100" />}
               <span className={`text-xl font-light tracking-tight sm:text-2xl ${
                 isSelected ? 'text-white dark:text-black' : 'text-foreground'
               }`}>

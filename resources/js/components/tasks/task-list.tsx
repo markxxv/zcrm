@@ -60,7 +60,7 @@ export function TaskList(props: TaskListProps) {
 
       {/* Empty state */}
       {currentTasks.length === 0 && pastTasks.length === 0 && (
-        <div className="text-center py-12">
+        <div className="crm-reveal text-center py-12">
           <p className="text-muted-foreground">No tasks for this day</p>
         </div>
       )}

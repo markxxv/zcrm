@@ -334,9 +334,9 @@ export const ChunkUploader = forwardRef<ChunkUploaderHandle, Props>(
             </div>
 
             {items.length > 0 && <div className="mt-2 space-y-1.5">
-                {items.map((item, index) => <div key={index} className="min-w-0">
+                {items.map((item, index) => <div key={index} className="crm-reveal min-w-0">
                     <div className="flex items-center gap-2 text-[11px]">
-                        {item.stage === 'done' ? <CheckCircle2 className="size-3.5 shrink-0 text-green-500" /> :
+                        {item.stage === 'done' ? <CheckCircle2 className="crm-check size-3.5 shrink-0 text-green-500" /> :
                             item.stage === 'assembling' ? <LoaderCircle className="size-3.5 shrink-0 animate-spin text-muted-foreground" /> :
                                 <Upload className="size-3.5 shrink-0 text-muted-foreground" />}
                         <span className="min-w-0 flex-1 truncate" title={item.name}>{item.name}</span>
@@ -344,7 +344,7 @@ export const ChunkUploader = forwardRef<ChunkUploaderHandle, Props>(
                     </div>
                     {item.stage !== 'done' && <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-muted" role="progressbar"
                         aria-label={'Upload ' + item.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.progress}>
-                        <div className="h-full rounded-full bg-foreground transition-[width]" style={{ width: item.progress + '%' }} />
+                        <div className="crm-upload-progress h-full rounded-full bg-foreground" style={{ width: item.progress + '%' }} />
                     </div>}
                 </div>)}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
@@ -368,7 +368,7 @@ export const ChunkUploader = forwardRef<ChunkUploaderHandle, Props>(
             {error && <p role="alert" className="mt-2 flex items-start gap-1.5 text-[11px] text-red-500">
                 <AlertCircle className="size-3.5 shrink-0" />{error}
             </p>}
-            {message && <p role="status" className="mt-2 text-[11px] text-green-600 dark:text-green-400">{message}</p>}
+            {message && <p role="status" className="crm-reveal mt-2 text-[11px] text-green-600 dark:text-green-400">{message}</p>}
             {!working && error && <p className="mt-1 text-[10px] text-muted-foreground">Resume uses chunks already received by the server. After a page reload, select the same file again.</p>}
         </div>;
     },

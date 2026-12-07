@@ -16,6 +16,7 @@ import { ProjectSettingsDialog } from '@/components/projects/project-settings-di
 import { ProjectMemberManager } from '@/components/projects/project-member-manager';
 import { Avatar, SectionHeader, ServiceIcon, domain, mutedButton, outlineButton } from '@/components/projects/resources';
 import { Plus, ArrowUpRight, Check, Link2, Files, KeyRound, LayoutGrid, Pencil } from 'lucide-react';
+import { crmMotion, crmFeedback } from '@/lib/crm-motion';
 import type { SharedData } from '@/types';
 import type { Task, TaskPriority } from '@/types/task';
 import type { ProjectShowProps, Person, ProjectLink, ProjectFile } from '@/types/project';
@@ -63,7 +64,7 @@ export default function ProjectShow(props: ProjectShowProps) {
     }).sort((a, b) => Number(a.is_completed) - Number(b.is_completed) || a.due_date.localeCompare(b.due_date)), [tasks, taskFilter, taskSearch]);
 
     const changeTab = (tab: string) => {
-        router.get(base, { tab }, { preserveScroll: true, preserveState: false });
+        router.get(base, { tab }, { preserveScroll: true, preserveState: false, viewTransition: crmMotion() });
     };
     const submitTask = (title: string) => {
         if (!title.trim()) return;
@@ -73,14 +74,14 @@ export default function ProjectShow(props: ProjectShowProps) {
             due_date: todayDate(),
             project_ids: [project.id],
             assigned_user_ids: [me],
-        }, { preserveScroll: true });
+        }, { preserveScroll: true, viewTransition: crmMotion() });
     };
     const editLink = (link: ProjectLink | null) => {
         setEditingLink(link);
         setLinkDialogOpen(true);
     };
     const toggleTask = (task: Task) => {
-        router.patch('/tasks', { task_id: task.id, is_completed: !task.is_completed }, { preserveScroll: true });
+        router.patch('/tasks', { task_id: task.id, is_completed: !task.is_completed }, { preserveScroll: true, viewTransition: crmMotion(), onSuccess: () => { if (!task.is_completed) crmFeedback('Task completed', true); } });
     };
     const settings = () => setSettingsOpen(true);
 
@@ -96,7 +97,9 @@ export default function ProjectShow(props: ProjectShowProps) {
         <div className="mx-auto w-full max-w-[1480px] px-5 pb-8 pt-5 sm:px-9 lg:px-12">
             <nav className="mb-8 flex items-center gap-7 overflow-x-auto border-b border-border/70" aria-label="Project tabs">
                 {tabs.map(({ key, title, Icon }) => <button key={key} onClick={() => changeTab(key)}
-                    className={'flex shrink-0 items-center gap-2 border-b-2 pb-4 pt-2 text-xs font-medium transition-colors ' + (filters.tab === key ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+                    aria-current={filters.tab === key ? 'page' : undefined}
+                    className={'relative flex shrink-0 items-center gap-2 pb-4 pt-2 text-xs font-medium transition-colors ' + (filters.tab === key ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                    {filters.tab === key && <span aria-hidden="true" className="crm-tab-indicator absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-foreground" />}
                     <Icon className="size-4" /> {title}
                     {key === 'files' && <span className="text-[10px] opacity-60">{counts.files}</span>}
                     {key === 'links' && <span className="text-[10px] opacity-60">{counts.links}</span>}
@@ -104,7 +107,7 @@ export default function ProjectShow(props: ProjectShowProps) {
                 <button className="ml-auto shrink-0 pb-4 text-muted-foreground/50" title="More tabs coming soon" aria-label="More tabs coming soon" disabled><Plus className="size-4" /></button>
             </nav>
 
-            {filters.tab === 'main' && <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.75fr)_minmax(285px,1fr)] xl:gap-16">
+            {filters.tab === 'main' && <div className="crm-tab-content grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.75fr)_minmax(285px,1fr)] xl:gap-16">
                 <section className="min-w-0">
                     <SectionHeader title={'Tasks · ' + tasks.length} subtitle="Tasks linked to this project" action={<button className={outlineButton} onClick={() => taskInputRef.current?.focus()}><Plus className="size-4" /> New task</button>} />
                     <div className="mb-7 flex gap-6 text-[11px] text-muted-foreground">
@@ -121,12 +124,12 @@ export default function ProjectShow(props: ProjectShowProps) {
                     <div className="mb-1 flex flex-wrap items-center gap-5 border-b border-border/60 pb-3">
                         {(['open', 'all', 'completed'] as const).map((filter) => <button key={filter} onClick={() => setTaskFilter(filter)}
                             className={'text-xs capitalize ' + (taskFilter === filter ? 'font-semibold text-foreground' : 'text-muted-foreground')}>{filter === 'all' ? 'All tasks' : filter}</button>)}
-                        <div className="ml-auto"><input className="w-32 max-w-full bg-transparent text-right text-xs outline-none placeholder:text-muted-foreground" placeholder="Find task…" value={taskSearch} onChange={(event) => setTaskSearch(event.target.value)} aria-label="Find task" /></div>
+                        <div className="crm-search ml-auto max-w-full rounded-lg bg-muted/40 px-2 py-1"><input className="w-28 max-w-full bg-transparent text-right text-xs outline-none placeholder:text-muted-foreground motion-safe:transition-[width] motion-safe:duration-200 focus:w-40" placeholder="Find task…" value={taskSearch} onChange={(event) => setTaskSearch(event.target.value)} aria-label="Find task" /></div>
                     </div>
                     {visibleTasks.length ? <div className="divide-y divide-border/40">
-                        {visibleTasks.map((task) => <div key={task.id} className="group flex items-center gap-3 py-3.5">
-                            <button onClick={() => toggleTask(task)} className={'grid size-5 shrink-0 place-items-center rounded-full border ' + (task.is_completed ? 'border-foreground bg-foreground text-background' : 'border-border hover:border-foreground')} aria-label={task.is_completed ? 'Mark incomplete' : 'Mark complete'}>
-                                {task.is_completed && <Check className="size-3" />}
+                        {visibleTasks.map((task) => <div key={task.id} style={{ viewTransitionName: `crm-task-${task.id}` }} className="crm-task-row group flex items-center gap-3 py-3.5">
+                            <button onClick={() => toggleTask(task)} aria-pressed={task.is_completed} className={'crm-press grid size-5 shrink-0 place-items-center rounded-full border transition-colors ' + (task.is_completed ? 'border-foreground bg-foreground text-background' : 'border-border hover:border-foreground')} aria-label={task.is_completed ? 'Mark incomplete' : 'Mark complete'}>
+                                {task.is_completed && <Check className="crm-check size-3" />}
                             </button>
                             <button onClick={() => setTaskDrawer(task)} className="min-w-0 flex-1 text-left">
                                 <span className={'block truncate text-xs ' + (task.is_completed ? 'text-muted-foreground line-through' : 'font-medium')}>{task.title}</span>
@@ -185,9 +188,9 @@ export default function ProjectShow(props: ProjectShowProps) {
                 </aside>
             </div>}
 
-            {filters.tab === 'files' && <ProjectFiles projectId={project.id} page={props.files} filters={filters} suggestions={props.fileTagSuggestions} />}
-            {filters.tab === 'links' && <ProjectLinks projectId={project.id} page={props.links} filters={filters} suggestions={props.linkCategories} />}
-            {filters.tab === 'access' && <ProjectAccessTab projectId={project.id} page={props.accesses} filters={filters} canAccessVault={canAccessVault} />}
+            {filters.tab === 'files' && <div className="crm-tab-content"><ProjectFiles projectId={project.id} page={props.files} filters={filters} suggestions={props.fileTagSuggestions} /></div>}
+            {filters.tab === 'links' && <div className="crm-tab-content"><ProjectLinks projectId={project.id} page={props.links} filters={filters} suggestions={props.linkCategories} /></div>}
+            {filters.tab === 'access' && <div className="crm-tab-content"><ProjectAccessTab projectId={project.id} page={props.accesses} filters={filters} canAccessVault={canAccessVault} /></div>}
         </div>
 
         <TaskDrawer task={taskDrawer} open={taskDrawer !== null} onOpenChange={(open) => { if (!open) setTaskDrawer(null); }}

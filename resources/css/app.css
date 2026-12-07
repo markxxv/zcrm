@@ -324,3 +324,53 @@
         overflow-y: auto;
     }
 }
+
+/* ZCRM motion — shared timing based on https://beui.dev/docs/motion-patterns.
+   Native Inertia view transitions supply layout continuity without extra dependencies. */
+@layer components {
+    .crm-nav-indicator { view-transition-name: crm-nav-indicator; }
+    .crm-date-indicator { view-transition-name: crm-date-indicator; }
+    .crm-tab-indicator { view-transition-name: crm-project-tab-indicator; }
+    .crm-search:focus-within { background: var(--muted); }
+    .crm-upload-progress { transition: width 180ms linear; }
+    .zcrm-task-calendar { --rdp-animation_duration: 0.22s; --rdp-animation_timing: cubic-bezier(.16,1,.3,1); }
+}
+@keyframes crm-reveal {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes crm-check {
+    from { opacity: 0; transform: scale(.65); }
+    65% { opacity: 1; transform: scale(1.12); }
+    to { opacity: 1; transform: scale(1); }
+}
+@keyframes crm-exit { to { opacity: 0; transform: scale(.97); } }
+@keyframes crm-toast {
+    0% { opacity: 0; transform: translateY(10px) scale(.96); }
+    12%, 86% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(4px) scale(.98); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .crm-reveal, .crm-tab-content, .crm-state-icon, .crm-number { animation: crm-reveal 200ms cubic-bezier(.16,1,.3,1) both; }
+    .crm-number { display: inline-block; font-variant-numeric: tabular-nums; }
+    .crm-task-row { animation: crm-reveal 220ms cubic-bezier(.16,1,.3,1) both; }
+    .crm-check { animation: crm-check 250ms cubic-bezier(.16,1,.3,1) both; }
+    .crm-check polyline, .crm-check path { stroke-dasharray: 24; stroke-dashoffset: 0; animation: crm-draw 240ms ease-out both; }
+    .crm-press { transition: scale 140ms cubic-bezier(.16,1,.3,1), background-color 140ms, color 140ms, border-color 140ms; }
+    .crm-press:active:not(:disabled) { scale: .96; }
+    .crm-drawer-reveal { animation: crm-reveal 260ms cubic-bezier(.16,1,.3,1) both; }
+    .crm-add-icon { transition: transform 200ms cubic-bezier(.16,1,.3,1); }
+    .crm-quick-add:focus-within .crm-add-icon { transform: rotate(90deg); }
+    .crm-toast { animation: crm-toast 2.6s cubic-bezier(.16,1,.3,1) both; }
+    ::view-transition-group(*) { animation-duration: 240ms; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+    ::view-transition-old(root) { animation: none; opacity: 0; }
+    ::view-transition-new(root) { animation: none; opacity: 1; }
+    ::view-transition-new(*):only-child { animation: crm-reveal 220ms cubic-bezier(.16,1,.3,1) both; }
+    ::view-transition-old(*):only-child { animation: crm-exit 160ms ease-out both; }
+}
+@keyframes crm-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .crm-upload-progress { transition: none; }
+    .zcrm-task-calendar { --rdp-animation_duration: 0s; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; }
+}

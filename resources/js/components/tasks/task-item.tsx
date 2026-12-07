@@ -30,22 +30,25 @@ export function TaskItem({ task, onToggleComplete, onOpenDrawer, onMoveToTomorro
     : '--:--';
 
   return (
-    <div className="group relative bg-card rounded-lg transition-all duration-200 hover:shadow-sm border border-sidebar-border/70">
+    <div style={{ viewTransitionName: `crm-task-${task.id}` }} className="crm-task-row group relative bg-card rounded-lg transition-shadow duration-200 hover:shadow-sm border border-sidebar-border/70">
       <div className="flex items-center gap-4 p-4">
         {/* Completion toggle */}
         <button
+          type="button"
+          aria-label={task.is_completed ? "Mark incomplete" : "Mark complete"}
+          aria-pressed={task.is_completed}
           onClick={() => onToggleComplete(task.id)}
           className={cn(
-            "flex-shrink-0 w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-200",
+            "flex-shrink-0 w-8 h-8 rounded-full border flex items-center justify-center transition-colors duration-200 crm-press",
             task.is_completed
               ? "bg-neutral-900 dark:bg-neutral-100 border-neutral-900 dark:border-neutral-100 text-white dark:text-black"
               : "border-sidebar-border hover:border-foreground text-muted-foreground"
           )}
         >
           {task.is_completed ? (
-            <Check className="w-4 h-4" />
+            <Check className="crm-check w-4 h-4" />
           ) : (
-            <Circle className="w-4 h-4" />
+            <Circle className="crm-state-icon w-4 h-4" />
           )}
         </button>
 
@@ -60,7 +63,7 @@ export function TaskItem({ task, onToggleComplete, onOpenDrawer, onMoveToTomorro
           onClick={() => onOpenDrawer(task)}
         >
           <p className={cn(
-            "text-[15px] font-normal transition-all duration-200",
+            "crm-task-title text-[15px] font-normal transition-colors duration-200",
             task.is_completed 
               ? "line-through text-muted-foreground" 
               : ""
