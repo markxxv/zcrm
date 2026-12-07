@@ -6,6 +6,7 @@ import { TaskList } from '@/components/tasks/task-list';
 import { TaskInput } from '@/components/tasks/task-input';
 import { TaskDrawer } from '@/components/tasks/task-drawer';
 import { useState } from 'react';
+import { crmMotion, crmFeedback } from '@/lib/crm-motion';
 
 interface TasksPageProps {
   tasks: TaskGroup;
@@ -20,7 +21,7 @@ export default function TasksIndex({ tasks, selectedDate, availableUsers, availa
   const [openDrawer, setOpenDrawer] = useState<Task | null>(null);
 
   const handleDateSelect = (date: string) => {
-    router.get('/dashboard', { date }, { preserveState: true });
+    router.get('/dashboard', { date }, { preserveState: true, viewTransition: crmMotion() });
   };
 
   const handleToggleComplete = (taskId: number) => {
@@ -32,6 +33,8 @@ export default function TasksIndex({ tasks, selectedDate, availableUsers, availa
       is_completed: !task.is_completed,
     }, {
       preserveScroll: true,
+      viewTransition: crmMotion(),
+      onSuccess: () => { if (!task.is_completed) crmFeedback('Task completed', true); },
     });
   };
 
@@ -42,6 +45,7 @@ export default function TasksIndex({ tasks, selectedDate, availableUsers, availa
       due_date: selectedDate,
     }, {
       preserveScroll: true,
+      viewTransition: crmMotion(),
     });
   };
 
@@ -74,6 +78,7 @@ export default function TasksIndex({ tasks, selectedDate, availableUsers, availa
     router.delete('/tasks', {
       data: { task_id: taskId },
       preserveScroll: true,
+      viewTransition: crmMotion(),
     });
   };
 
@@ -93,7 +98,7 @@ export default function TasksIndex({ tasks, selectedDate, availableUsers, availa
             <h1 className="text-2xl font-light tracking-tight text-foreground sm:text-3xl">
               Today
             </h1>
-            <span className="text-sm font-light text-muted-foreground">
+            <span key={selectedDate} className="crm-reveal text-sm font-light text-muted-foreground">
               {new Date(selectedDate).toLocaleDateString('en-US', {
                 weekday: 'long',
                 month: 'short',
@@ -135,9 +140,9 @@ export default function TasksIndex({ tasks, selectedDate, availableUsers, availa
 
           {/* Stats */}
           <div className="mt-8 flex items-center justify-center gap-6 text-xs text-muted-foreground">
-            <span>{completedCount} completed</span>
+            <span><span key={completedCount} className="crm-number">{completedCount}</span> completed</span>
             <span className="w-1 h-1 rounded-full bg-sidebar-border"></span>
-            <span>{remainingCount} remaining</span>
+            <span><span key={remainingCount} className="crm-number">{remainingCount}</span> remaining</span>
           </div>
         </div>
       </div>

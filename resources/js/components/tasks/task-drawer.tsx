@@ -18,7 +18,8 @@ import { ProjectSelector } from './project-selector';
 import type { TaskProject } from '@/types/task';
 import { UserAssignment } from './user-assignment';
 import { Task, TaskPriority } from '@/types/task';
-import { X, Trash2 } from 'lucide-react';
+import { X, Trash2, LoaderCircle } from 'lucide-react';
+import { crmFeedback } from '@/lib/crm-motion';
 
 interface TaskDrawerProps {
   task: Task | null;
@@ -68,6 +69,7 @@ export function TaskDrawer({ task, open, onOpenChange, availableUsers, available
       onSuccess: () => {
         onOpenChange(false);
         reset();
+        crmFeedback('Changes saved');
       },
     });
   };
@@ -99,7 +101,7 @@ export function TaskDrawer({ task, open, onOpenChange, availableUsers, available
     <Drawer open={open} onOpenChange={(next) => { if (!next && uploadingImage) return; onOpenChange(next); }} direction="right" >
       <DrawerContent className="h-full w-full sm:min-w-[600px] ml-auto rounded-none outline-0">
         {/* Compact Header */}
-        <div className="flex shrink-0 items-center justify-between px-6 pt-4">
+        <div className="crm-reveal flex shrink-0 items-center justify-between px-6 pt-4">
           <DrawerTitle className="text-lg font-light tracking-tight">Edit Task</DrawerTitle>
           <DrawerDescription className="sr-only">
             Edit task details, description, and due date
@@ -114,7 +116,7 @@ export function TaskDrawer({ task, open, onOpenChange, availableUsers, available
         <form onSubmit={handleSubmit} data-vaul-no-drag className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {/* Scrollable Content */}
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6">
-            <div className="space-y-6">
+            <div className="crm-drawer-reveal space-y-6">
               {/* Title */}
               <div className="space-y-2">
                 <Label htmlFor="title" className="text-sm font-medium">Title</Label>
@@ -207,8 +209,11 @@ export function TaskDrawer({ task, open, onOpenChange, availableUsers, available
                     Cancel
                   </Button>
                 </DrawerClose>
-                <Button type="submit" size="sm" disabled={processing || uploadingImage}>
-                  {processing ? 'Saving...' : uploadingImage ? 'Uploading image…' : 'Save'}
+                <Button type="submit" size="sm" className="crm-press min-w-20" aria-busy={processing || uploadingImage} disabled={processing || uploadingImage}>
+                  <span key={processing ? "saving" : uploadingImage ? "uploading" : "idle"} className="crm-state-icon inline-flex items-center gap-1.5">
+                    {(processing || uploadingImage) && <LoaderCircle aria-hidden="true" className="size-3.5 motion-safe:animate-spin" />}
+                    {processing ? "Saving…" : uploadingImage ? "Uploading image…" : "Save"}
+                  </span>
                 </Button>
               </div>
             </div>
