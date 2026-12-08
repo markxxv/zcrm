@@ -4,11 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { Form, Head } from '@inertiajs/react';
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import { Send } from 'lucide-react';
+import '../../../css/login-send-button.css';
 
 interface LoginProps {
     status?: string;
@@ -88,34 +88,35 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     <div className="mt-1 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:delay-200 motion-safe:fill-mode-both">
                                         <Button
                                             type="submit"
-                                            className="group relative h-10 w-full overflow-hidden rounded-lg transition-[scale,background-color,box-shadow] duration-200 ease-out motion-safe:active:scale-[0.97] disabled:opacity-80 motion-reduce:transition-none"
+                                            className="login-send-button relative h-10 w-full overflow-hidden rounded-lg disabled:opacity-100"
                                             disabled={processing}
                                             aria-busy={processing}
+                                            aria-label={processing ? 'Signing in…' : errors.email || errors.password ? 'Try again' : 'Log in'}
                                             data-test="login-button"
+                                            data-phase={processing ? 'sending' : errors.email || errors.password ? 'retry' : 'idle'}
                                         >
-                                            <span
-                                                key={processing ? 'loading' : errors.email || errors.password ? 'retry' : 'idle'}
-                                                className="inline-flex items-center gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-200"
-                                            >
+                                            <span aria-hidden="true" className="login-send-icon relative inline-grid size-4 shrink-0 place-items-center">
                                                 {processing ? (
                                                     <>
-                                                        <Spinner aria-hidden="true" className="motion-reduce:animate-none" />
-                                                        Signing in…
-                                                    </>
-                                                ) : errors.email || errors.password ? (
-                                                    <>
-                                                        <RotateCcw aria-hidden="true" />
-                                                        Try again
+                                                        <span className="login-send-trail" />
+                                                        <Send className="login-send-flight absolute size-4" />
+                                                        <span className="login-send-dots absolute inset-0 flex items-center justify-center gap-[3px]">
+                                                            <span />
+                                                            <span />
+                                                            <span />
+                                                        </span>
                                                     </>
                                                 ) : (
-                                                    <>
-                                                        Log in
-                                                        <ArrowRight
-                                                            aria-hidden="true"
-                                                            className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-0.5"
-                                                        />
-                                                    </>
+                                                    <Send className={errors.email || errors.password ? 'login-send-return size-4' : 'size-4'} />
                                                 )}
+                                            </span>
+                                            <span aria-hidden="true" className="login-send-label grid text-center">
+                                                <span className="login-send-idle col-start-1 row-start-1">
+                                                    {errors.email || errors.password ? 'Try again' : 'Log in'}
+                                                </span>
+                                                <span className="login-send-loading col-start-1 row-start-1">
+                                                    Signing in…
+                                                </span>
                                             </span>
                                         </Button>
                                         <span role="status" className="sr-only">
